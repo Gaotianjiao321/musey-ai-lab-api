@@ -33,8 +33,7 @@ env/
 *.swo
 *.sublime-*
 
-# Environment (exclude .env, keep .env.example)
-.env
+# Environment
 .env.local
 .env.*.local
 
