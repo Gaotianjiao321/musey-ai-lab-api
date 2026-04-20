@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  # API Server Only
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        SERVER_PORT: 5001
+    container_name: museselect-api
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    env_file:
+      - ../.env
+    environment:
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=5001
