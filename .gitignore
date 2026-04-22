@@ -34,6 +34,7 @@ env/
 *.sublime-*
 
 # Environment
+.env
 .env.local
 .env.*.local
 
