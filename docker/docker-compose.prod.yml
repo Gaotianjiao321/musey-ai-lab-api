@@ -10,3 +10,4 @@ services:
     environment:
       SERVER_HOST: 0.0.0.0
       SERVER_PORT: 5001
+      CORS_ORIGINS: ${CORS_ORIGINS}

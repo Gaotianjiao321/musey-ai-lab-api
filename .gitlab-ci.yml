@@ -15,6 +15,7 @@ variables:
   DOCKER_TLS_CERTDIR: ""
   IMAGE_TAG: "$CI_COMMIT_SHA"
   FULL_IMAGE_NAME: "$IMAGE_REGISTRY/$IMAGE_REPO:$IMAGE_TAG"
+  CORS_ORIGINS: '["https://musey-ai-lab.tiangong.site"]'
 
 test:
   stage: test
@@ -42,7 +43,7 @@ deploy:
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
   script:
-    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "echo '$IMAGE_REGISTRY_PASSWORD' | docker login '$IMAGE_REGISTRY' -u '$IMAGE_REGISTRY_USER' --password-stdin && cd '$DEPLOY_API_ROOT' && export MUSEY_API_IMAGE='$FULL_IMAGE_NAME' && docker compose -f docker/docker-compose.prod.yml pull api && docker compose -f docker/docker-compose.prod.yml up -d api"
+    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "echo '$IMAGE_REGISTRY_PASSWORD' | docker login '$IMAGE_REGISTRY' -u '$IMAGE_REGISTRY_USER' --password-stdin && cd '$DEPLOY_API_ROOT' && export MUSEY_API_IMAGE='$FULL_IMAGE_NAME' && export CORS_ORIGINS='$CORS_ORIGINS' && docker compose -f docker/docker-compose.prod.yml pull api && docker compose -f docker/docker-compose.prod.yml up -d api"
 
 restart:
   stage: restart
