@@ -106,7 +106,10 @@ class Settings(BaseSettings):
     PASSWORD_BCRYPT_ROUNDS: int = 12
 
     # CORS settings
-    CORS_ORIGINS: list[str] = ["*"]
+    CORS_ORIGINS: list[str] = [
+        "http://localhost:3000",
+        "https://musey-ai-lab.tiangong.site",
+    ]
     CORS_ALLOW_CREDENTIALS: bool = True
     CORS_ALLOW_METHODS: list[str] = ["*"]
     CORS_ALLOW_HEADERS: list[str] = ["*"]
