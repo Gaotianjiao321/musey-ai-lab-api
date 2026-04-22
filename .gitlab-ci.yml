@@ -1,0 +1,60 @@
+stages:
+  - test
+  - build
+  - deploy
+  - restart
+
+default:
+  image: docker:27
+
+services:
+  - docker:27-dind
+
+variables:
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_TLS_CERTDIR: ""
+  IMAGE_TAG: "$CI_COMMIT_SHA"
+  FULL_IMAGE_NAME: "$IMAGE_REGISTRY/$IMAGE_REPO:$IMAGE_TAG"
+
+test:
+  stage: test
+  image: python:3.11-slim
+  script:
+    - pip install --no-cache-dir -r requirements.txt
+    - python -m compileall app
+
+build:
+  stage: build
+  script:
+    - echo "$IMAGE_REGISTRY_PASSWORD" | docker login "$IMAGE_REGISTRY" -u "$IMAGE_REGISTRY_USER" --password-stdin
+    - docker build -t "$FULL_IMAGE_NAME" .
+    - docker push "$FULL_IMAGE_NAME"
+
+deploy:
+  stage: deploy
+  image: alpine:3.20
+  only:
+    - main
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - echo "$DEPLOY_SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+  script:
+    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "echo '$IMAGE_REGISTRY_PASSWORD' | docker login '$IMAGE_REGISTRY' -u '$IMAGE_REGISTRY_USER' --password-stdin && cd '$DEPLOY_API_ROOT' && export MUSEY_API_IMAGE='$FULL_IMAGE_NAME' && docker compose -f docker/docker-compose.prod.yml pull api && docker compose -f docker/docker-compose.prod.yml up -d api"
+
+restart:
+  stage: restart
+  image: alpine:3.20
+  needs: ["deploy"]
+  only:
+    - main
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - echo "$DEPLOY_SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+  script:
+    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "docker ps --filter name=museselect-api"

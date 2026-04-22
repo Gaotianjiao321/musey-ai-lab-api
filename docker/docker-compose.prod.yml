@@ -1,0 +1,12 @@
+services:
+  api:
+    image: ${MUSEY_API_IMAGE}
+    container_name: museselect-api
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    env_file:
+      - ../.env
+    environment:
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 5001

@@ -84,12 +84,16 @@ class Settings(BaseSettings):
 
     # File upload settings
     MAX_UPLOAD_SIZE: int = 10 * 1024 * 1024  # 10MB
-    ALLOWED_EXTENSIONS: list[str] = ["jpg", "jpeg", "png", "gif", "pdf", "doc", "docx"]
+    ALLOWED_EXTENSIONS: list[str] = ["jpg", "jpeg", "png", "gif", "webp", "mp4", "mov", "webm", "pdf", "doc", "docx"]
 
     # AI Service settings
     AI_SERVER_URL: str = "https://test-aip.tiangong.tech/aigc-scheduler-server"
     AI_APP_KEY: str = ""
     AI_APP_SECRET: str = ""
+
+    # 302 Provider settings
+    PROVIDER_302_BASE_URL: str = "https://api.302.ai"
+    PROVIDER_302_API_KEY: str = ""
 
     # Email settings
     MAIL_HOST: str = "smtp.qiye.aliyun.com"
@@ -106,7 +110,7 @@ class Settings(BaseSettings):
     PASSWORD_BCRYPT_ROUNDS: int = 12
 
     # CORS settings
-    CORS_ORIGINS: list[str] = ["*"]
+    CORS_ORIGINS: list[str] = ["http://localhost:3000"]
     CORS_ALLOW_CREDENTIALS: bool = True
     CORS_ALLOW_METHODS: list[str] = ["*"]
     CORS_ALLOW_HEADERS: list[str] = ["*"]

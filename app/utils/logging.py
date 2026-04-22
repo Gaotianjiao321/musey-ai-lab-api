@@ -1,22 +1,33 @@
 """
 Structured logging configuration using structlog.
 Supports both JSON and text formats for different environments.
+Logs are output to both stdout and a rotating log file under logs/.
 """
 import sys
 import logging
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
 import structlog
 from typing import Any
 from app.config import get_settings
 
 settings = get_settings()
 
+# Log file directory: <project_root>/logs/
+_LOG_DIR = Path(__file__).parent.parent.parent / "logs"
+_LOG_FILE = _LOG_DIR / "app.log"
+
 
 def setup_logging() -> None:
     """
     Configure structured logging for the application.
     Uses structlog for structured, contextual logging.
+    Outputs to both stdout and logs/app.log (rotating, 10MB x 5 backups).
     """
     log_level = getattr(logging, settings.LOG_LEVEL.upper(), logging.INFO)
+
+    # Ensure log directory exists
+    _LOG_DIR.mkdir(parents=True, exist_ok=True)
 
     # Configure structlog
     structlog.configure(
@@ -42,12 +53,26 @@ def setup_logging() -> None:
         cache_logger_on_first_use=True,
     )
 
-    # Configure standard library logging
-    logging.basicConfig(
-        format="%(message)s",
-        stream=sys.stdout,
-        level=log_level,
+    # Build handlers: stdout + rotating file
+    formatter = logging.Formatter("%(message)s")
+
+    stdout_handler = logging.StreamHandler(sys.stdout)
+    stdout_handler.setFormatter(formatter)
+
+    file_handler = RotatingFileHandler(
+        str(_LOG_FILE),
+        maxBytes=10 * 1024 * 1024,  # 10 MB per file
+        backupCount=5,
+        encoding="utf-8",
     )
+    file_handler.setFormatter(formatter)
+
+    # Configure root logger with both handlers
+    root_logger = logging.getLogger()
+    root_logger.setLevel(log_level)
+    root_logger.handlers.clear()
+    root_logger.addHandler(stdout_handler)
+    root_logger.addHandler(file_handler)
 
     # Set log level for third-party libraries
     logging.getLogger("uvicorn").setLevel(logging.WARNING)
